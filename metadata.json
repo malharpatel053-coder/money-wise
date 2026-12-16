@@ -1,0 +1,8 @@
+{
+  "name": "Remix MoneyWise",
+  "description": "Pocket money and savings tracker for students to record income and expenses, understand spending categories, and reach dated savings goals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

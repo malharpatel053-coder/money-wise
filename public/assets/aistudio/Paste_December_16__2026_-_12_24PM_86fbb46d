@@ -1,0 +1,1905 @@
+# Savings Goal (Cables) — build prompt
+<!--⁠​‌‌​‌​​​​​‌​​‌​​‌​‌‌​‌‌‌​‌​​​‌‌​‌​​​‌‌‌‌‌​​‌​‌‌​⁠ uberdesigner prompt format v1 · goal · v1.0.0 · style cables -->
+
+## Goal
+You're building one UI piece: **a phone screen for a savings goal**, played as a 10-second loop in which a
+pointer adds $250 to it. On a 1080 × 1080 stage, in the **Cables** look (below), sits a phone (444 × 952 at 318, 64; radius 72, a
+bezel 9 px wide) with its screen (426 × 934, radius 64) and a pill cut-out at the top.
+
+- **Top:** "Morning, **Lena**" with a bell; the heading **Goals** and "3 active".
+- **The goal card** (radius 32): a plane badge, **Tokyo trip** / "Japan · 14 days", a ⋯ button; a 188-px
+  **progress ring** (60 hairline ticks around it, a track, the accent arc and a dot at its end) with **62%** / "of $3,200" inside; three stats: **Saved $1,984**, **Monthly $400**,
+  **Done by April**.
+- **Add money** (the accent pill) and **Withdraw** (a dark pill).
+- **Activity** / "See all" and three rows (Auto-save +$100.00, Round-ups +$12.40, Top up +$200.00), fading into the
+  screen's foot under a **floating tab bar** (Home on its own disc, Insights, an accent Add disc, Wallet,
+  Profile).
+- **The Add money sheet** (hidden below the screen at first): "Add to Tokyo trip", a big **$** amount with a caret, "From Main · $25,362", a 3 × 4 keypad (1–9, ., 0, delete) and an accent **Confirm** button.
+
+The loop: **1.2 s** the pointer presses Add money; the screen dims to 55 % and the sheet rises (quintic ease-out,
+0.55 s). **2.25, 2.75, 3.25 s** it types 2, 5, 0: each key dips to 95 % and brightens, each digit rises 16 px into
+place. **3.95 s** it presses Confirm: "Confirm" rolls up and away and "✓ Added" rolls in. **4.35 s** the sheet drops
+(quartic in-out, 0.5 s). **4.75 s** the ring grows from 62 % to 69.8 % (shown 70%) over 1.2 s with its glow
+swelling (where the look has a glow), Saved counts to $2,234; **4.95 s** a new **Top up · Today · from Main · +$250.00** row (on a soft plate, accent icon and amount) fades in on top and pushes the rows down 64 px; **5.6 s** Done by rolls from April to an accent March. **8.55 s** everything eases back, the pointer leaves, and frame 10 is frame 0.
+
+**The Cables look.** A near-black stage lit by a soft grey-green radial, with a black phone whose bezel catches a hot top edge. The screen is smoked glass on #060807 with four soft mint glows, a faint masked dot grid and a vignette. The goal card, the keys, the sheet and the tab bar are painted dark glass with a bright 1 px rim and deep drop shadows; the badge, the more button and Withdraw are raised white-glass tiles. The progress ring is a neon mint arc with a glowing halo and a pale end dot on a sunken dark track. Add money and Confirm are mint-green gradient pills with dark green text and a green glow. The sheet dims the screen to black. Type is Geist for words and numbers, Geist Mono in small caps for captions and labels. Mint green is the only accent.
+
+Everything is a **pure function of a moment**: React renders the screen once; `paintGoal(nodes, t)` sets every
+transform, opacity, top, attribute and number. The loop is `window.__render(t)`.
+
+This is the **Cables theme** of Savings Goal: its layout, words, motion and timing are the Original's, frame
+for frame (the same `window.__render(t)` moments); only the look changes: the stage, the phone, the surfaces,
+the accent and the type. It keeps the contract: the live loop, `?rec`, `window.__render(t)`, `window.__ready`,
+`window.__LOOP`, a pause on click or Space and a reduced-motion still. Keep the look, the words and the timing
+as given; the user makes it theirs afterwards.
+
+## Stack and setup
+- Vite + React 19 + TypeScript (strict). Plain CSS: a tokens file, a global file and one CSS Module per component.
+  No CSS framework, no animation library, no icon package: one `requestAnimationFrame` loop. Written against
+  create-vite 9.3 (Vite 8.4, React 19.3.1, TypeScript 7.0.2); later patch and minor versions are fine.
+- Create the project (create-vite 9 is interactive unless you pass `--no-interactive`) and fetch the fonts:
+  ```bash
+  npm create vite@latest goal -- --template react-ts --no-interactive
+  cd goal
+  npm install
+  rm -rf src/App.tsx src/App.css src/index.css src/assets public
+  mkdir -p public/fonts src/components src/lib src/styles
+  curl -fsSL -o public/fonts/Geist-400.woff2 https://assets.uberdesigner.ai/goal-cables/Geist-400.woff2
+  curl -fsSL -o public/fonts/Geist-500.woff2 https://assets.uberdesigner.ai/goal-cables/Geist-500.woff2
+  curl -fsSL -o public/fonts/GeistMono-500.woff2 https://assets.uberdesigner.ai/goal-cables/GeistMono-500.woff2
+  curl -fsSL -o public/fonts/OFL-Geist.txt https://assets.uberdesigner.ai/goal-cables/OFL-Geist.txt
+
+  ```
+  The fonts are open fonts (SIL Open Font License, `OFL-Geist.txt`).
+- Keep the scaffold's `tsconfig.node.json` and `lint` script as they are. Components are **named** exports.
+  `npm run dev` shows it, and `npm run build` and `npm run lint` (the scaffold's oxlint) must pass. Make sure
+  `"strict": true` is in the `compilerOptions` of the scaffold's `tsconfig.app.json` (add it if it isn't written
+  there, e.g. under its `/* Linting */` comment); leave `tsconfig.json`, `tsconfig.node.json`, `vite.config.ts`,
+  `package.json`, `.gitignore`, `.oxlintrc.json` and the scaffold's `README.md` as the scaffold made them.
+- **Every file below is given in full: copy each one exactly** to the path in its heading (the backticked text),
+  replacing the scaffold's `index.html` and `src/main.tsx`. `index.html` preloads the fonts from `/fonts/…`, so serve
+  the build from the site root. The frames only match the original if every expression and its order stay as they
+  are (see Motion → What to keep exactly).
+- Folder layout:
+  ```
+  index.html                          title, description, theme colour, empty favicon, font preloads
+  public/fonts/                       Geist-400.woff2, Geist-500.woff2, GeistMono-500.woff2, OFL-Geist.txt
+  src/main.tsx                        renders <Goal /> in <StrictMode>, imports tokens.css then global.css
+  src/content.ts                      every word on the screen
+  src/styles/tokens.css               every colour, gradient and edge
+  src/styles/global.css               @font-face, the reset, the fixed body
+  src/lib/math.ts                     clamp, easing, the dollar format
+  src/lib/timeline.ts                 the beats, the goal's numbers, the pointer's path
+  src/lib/scene.ts                    paintGoal: the whole screen at one moment
+  src/lib/fonts.ts                    waits for the screen's faces (at most 3 s)
+  src/lib/engine.ts                   fit, the loop, pause, ?rec, __render, reduced motion, the pointer's targets
+  src/components/Goal.tsx             the stage, phone, screen, grain and pointer (+ .module.css)
+  src/components/Top.tsx              greeting and heading (+ .module.css)
+  src/components/GoalCard.tsx         title, ring, stats (+ .module.css)
+  src/components/Actions.tsx          Add money, Withdraw (+ .module.css)
+  src/components/Activity.tsx         the activity list (+ .module.css)
+  src/components/TabBar.tsx           the tab bar (+ .module.css)
+  src/components/AddSheet.tsx         the dimmer and the sheet (+ .module.css)
+  src/components/icons.tsx            Phosphor icons and the pointer
+  ```
+
+### `index.html` (copy this exactly)
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Savings Goal</title>
+    <meta
+      name="description"
+      content="Savings Goal: a smoked green-lit glass phone screen (the Cables look) for a Tokyo trip fund in a 10-second loop. Add money opens a keypad sheet, $250 is typed and confirmed, and the progress ring, the saved total, the finish month and the activity list all update."
+    />
+    <meta name="theme-color" content="#070808" />
+    <link rel="icon" href="data:," />
+    <link rel="preload" href="/fonts/Geist-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Geist-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/GeistMono-500.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+```
+
+### `src/main.tsx` (copy this exactly)
+```tsx
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { Goal } from "./components/Goal";
+import "./styles/tokens.css";
+import "./styles/global.css";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <Goal />
+  </StrictMode>,
+);
+```
+
+## Design tokens
+Ground #070808; stage light #2a2d2c, #141615, #070808. Screen #060807 with glows rgba(47,209,107,.3/.12/.16) and rgba(30,160,140,.14). Bezel linear #2c2e2d to #0b0b0b. Glass: rgba(22,30,26,.86) to rgba(12,17,15,.86) under a white .13 to .02 sheen, rim rgba(255,255,255,.26). Text #f2f4f2, muted #9a9f9c, #8d918e, #6a6f6c. Accent #4dff8e, button gradient #7dffab to #22b85c with text #06210f, end dot #b8ffd2, new-row tint rgba(77,255,142,.12). Ring track rgba(0,0,0,.45). Dimmer #000000. Grain off. Geist 400 and 500, Geist Mono 500 (11 to 12 px, uppercase); amount 56 px and 62% 42 px at weight 400. KEY in scene.ts stays 255,255,255 (keys are white at .04 to .14).
+
+### `src/styles/tokens.css` (copy this exactly)
+```css
+/* Savings Goal, Cables look: smoked green-lit glass on near-black. Every colour and surface lives here */
+:root {
+  /* the page around the 1080 × 1080 stage, and the stage's own light */
+  --ground: #070808;
+  --stage-light: #2a2d2c 0%, #141615 45%, #070808 100%;
+  --stage: radial-gradient(90% 70% at 50% 30%, var(--stage-light));
+
+  /* the phone: a black bezel with a hot top edge, and the screen's green glow field */
+  --bezel: linear-gradient(180deg, #2c2e2d, #0b0b0b);
+  --bezel-edge: 0 0 0 2px #000, 0 0 0 3px rgba(255, 255, 255, 0.1), inset 0 2px 0 rgba(255, 255, 255, 0.22), 0 60px 120px -30px rgba(0, 0, 0, 0.95);
+  --screen:
+    radial-gradient(60% 34% at 50% 38%, rgba(47, 209, 107, 0.3), transparent 70%),
+    radial-gradient(50% 28% at 96% 14%, rgba(47, 209, 107, 0.12), transparent 70%),
+    radial-gradient(50% 30% at 90% 92%, rgba(30, 160, 140, 0.14), transparent 70%),
+    radial-gradient(50% 30% at 0% 78%, rgba(47, 209, 107, 0.16), transparent 70%),
+    #060807;
+  --screen-end: #060807;
+  --screen-end-clear: rgba(6, 8, 7, 0);
+  --island: #000000;
+  --grid-dot: rgba(255, 255, 255, 0.13);
+  --vignette: radial-gradient(75% 75% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.5));
+  --grain-opacity: 0;
+
+  /* text */
+  --ink: #f2f4f2;
+  --ink-strong: #ffffff;
+  --ink-soft: #c9cdca;
+  --ink-icon: #b5b9b6;
+  --ink-status: #9a9f9c;
+  --ink-bell: #b5b9b6;
+  --ink-key: #b5b9b6;
+  --ink-from: #9a9f9c;
+  --ink-more: #8d918e;
+  --ink-title: #9a9f9c;
+  --ink-tab: #8d918e;
+  --ink-sub: #9a9f9c;
+  --ink-label: #8d918e;
+  --ink-faint: #8d918e;
+  --ink-cur: #6a6f6c;
+  --ink-zero: #4a4f4c;
+  --ink-plane: #f2f4f2;
+  --ink-on-accent: #06210f;
+
+  /* surfaces on the screen: painted smoked glass */
+  --card:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04) 42%, rgba(255, 255, 255, 0.02)),
+    linear-gradient(180deg, rgba(22, 30, 26, 0.86), rgba(12, 17, 15, 0.86));
+  --card-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 -30px 50px -30px rgba(0, 0, 0, 0.6), inset 0 24px 40px -30px rgba(255, 255, 255, 0.1),
+    0 30px 50px -20px rgba(0, 0, 0, 0.9), 0 10px 20px -6px rgba(0, 0, 0, 0.55);
+  --chip: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03));
+  --chip-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -8px 12px -6px rgba(0, 0, 0, 0.6),
+    0 8px 14px -4px rgba(0, 0, 0, 0.6);
+  --chip-soft: rgba(255, 255, 255, 0.07);
+  --chip-faint: rgba(255, 255, 255, 0.07);
+  --rule: rgba(255, 255, 255, 0.16);
+  --row-new: rgba(77, 255, 142, 0.12);
+  --key: rgba(255, 255, 255, 0.04);
+  --key-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 -8px 12px -6px rgba(0, 0, 0, 0.5);
+  --button-dark: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03));
+  --button-dark-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -8px 12px -6px rgba(0, 0, 0, 0.6),
+    0 8px 14px -4px rgba(0, 0, 0, 0.6);
+  --tab: rgba(18, 25, 22, 0.72);
+  --tab-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 20px 30px -10px rgba(0, 0, 0, 0.8);
+  --tab-home: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
+  --tab-home-ink: #f2f4f2;
+  --dim: #000000;
+  --sheet:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0.015)),
+    linear-gradient(180deg, #151d19, #0b100e);
+  --sheet-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 -30px 60px -20px rgba(0, 0, 0, 0.8);
+  --handle: rgba(255, 255, 255, 0.22);
+
+  /* the accent: neon mint green (token names keep the template's "blue") */
+  --blue: linear-gradient(180deg, #7dffab, #22b85c);
+  --blue-edge: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -8px 12px -6px rgba(0, 60, 20, 0.6);
+  --blue-shadow: 0 0 30px rgba(77, 255, 142, 0.5), 0 8px 16px -4px rgba(0, 0, 0, 0.7);
+  --blue-caret: #4dff8e;
+  --blue-soft: #4dff8e;
+  --blue-tint: rgba(77, 255, 142, 0.16);
+  --ring-track: rgba(0, 0, 0, 0.45);
+  --ring: #4dff8e;
+  --ring-glow: #4dff8e;
+  --ring-dot: #b8ffd2;
+  --tick: rgba(255, 255, 255, 0.1);
+  --tick-major: rgba(255, 255, 255, 0.22);
+
+  /* the pointer */
+  --pointer: #ffffff;
+  --pointer-edge: #111111;
+
+  --sans: "Geist", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+}
+```
+
+### `src/styles/global.css` (copy this exactly)
+```css
+/* Geist 400 / 500 and Geist Mono 500, OFL, self-hosted: public/fonts/OFL-Geist.txt */
+@font-face {
+  font-family: "Geist";
+  font-weight: 400;
+  font-display: block;
+  src: url("/fonts/Geist-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist";
+  font-weight: 500;
+  font-display: block;
+  src: url("/fonts/Geist-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-weight: 500;
+  font-display: block;
+  src: url("/fonts/GeistMono-500.woff2") format("woff2");
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  height: 100%;
+  background: var(--ground);
+  overflow: hidden;
+}
+/* The window clips the stage, so a phone never widens its layout to fit it */
+body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-family: var(--sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+svg {
+  display: block;
+}
+```
+
+### `src/content.ts` (copy this exactly)
+```ts
+/** Every word on the screen */
+export const TEXT = {
+  scene:
+    "Savings Goal: a dark glass phone screen with mint green light, in the Cables look, for a Tokyo trip fund. Add money opens a keypad sheet, $250 is typed and confirmed, and the progress ring fills from 62 to 70 percent, the saved total rises from $1,984 to $2,234, the finish month moves from April to March and a new top-up joins the activity list.",
+  greeting: "Morning,",
+  name: "Lena",
+  heading: "Goals",
+  active: "3 active",
+  goal: { title: "Tokyo trip", sub: "Japan · 14 days", of: "of $3,200" },
+  stats: { saved: "Saved", monthly: "Monthly", monthlyValue: "$400", doneBy: "Done by", from: "April", to: "March" },
+  add: "Add money",
+  withdraw: "Withdraw",
+  activity: "Activity",
+  seeAll: "See all",
+  newRow: { title: "Top up", sub: "Today · from Main", amount: "+$250.00" },
+  rows: [
+    { icon: "repeat", title: "Auto-save", sub: "1 Dec · monthly", amount: "+$100.00" },
+    { icon: "coins", title: "Round-ups", sub: "28 Nov · 14 purchases", amount: "+$12.40" },
+    { icon: "in", title: "Top up", sub: "24 Nov · from Main", amount: "+$200.00" },
+  ],
+  sheet: { title: "Add to Tokyo trip", currency: "$", from: "From Main · $25,362", confirm: "Confirm", added: "Added" },
+  /** the keypad, in reading order; "." is the decimal point and "B" the delete key */
+  keys: ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "B"],
+} as const;
+
+export type RowIcon = (typeof TEXT.rows)[number]["icon"];
+```
+
+## Assets
+No images: the icons (Phosphor, MIT) and the pointer are inline SVG, the grain is an inline SVG noise. Only the fonts and their licences (Stack and setup).
+
+## Layout — part by part
+All sizes are stage px; the stage is scaled as a whole (engine.ts), so nothing inside it needs `vw` or media queries.
+Elements the scene moves carry a `data-n` attribute: that's how `engine.ts` finds them, so keep every one. The DOM
+order inside the screen is the stacking order (top, card, buttons, activity, fade, tab bar, dimmer, sheet), so keep
+it.
+
+### 1. The stage, the phone and the pointer
+#### `src/components/Goal.tsx` (copy this exactly)
+```tsx
+import { useLayoutEffect, useRef } from "react";
+import { TEXT } from "../content";
+import { createEngine } from "../lib/engine";
+import { Actions } from "./Actions";
+import { Activity } from "./Activity";
+import { AddSheet } from "./AddSheet";
+import { GoalCard } from "./GoalCard";
+import s from "./Goal.module.css";
+import { Pointer } from "./icons";
+import { TabBar } from "./TabBar";
+import { Top } from "./Top";
+
+const params = new URLSearchParams(location.search);
+const REC = params.has("rec") || location.hash === "#rec";
+
+/** Savings Goal: a phone on a 1080 × 1080 stage, its screen drawn back to front */
+export function Goal() {
+  const stage = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!stage.current) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const e = createEngine(stage.current, { rec: REC, reduced });
+    return () => e.dispose();
+  }, []);
+
+  return (
+    <div className={s.stage} ref={stage} role="img" aria-label={TEXT.scene}>
+      <div className={s.phone}>
+        <div className={s.screen}>
+          <div className={s.island} />
+          <Top />
+          <GoalCard />
+          <Actions />
+          <Activity />
+          <div className={s.fade} />
+          <TabBar />
+          <AddSheet />
+        </div>
+      </div>
+      <div className={s.grain} />
+      <div className={s.pointer} data-n="pointer">
+        <Pointer />
+      </div>
+    </div>
+  );
+}
+```
+
+#### `src/components/Goal.module.css` (copy this exactly)
+```css
+/* The 1080 × 1080 stage, scaled as a whole to the window by engine.ts */
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1080px;
+  height: 1080px;
+  transform-origin: 50% 50%;
+  overflow: hidden;
+  background: var(--stage);
+}
+
+.phone {
+  position: absolute;
+  left: 318px;
+  top: 64px;
+  width: 444px;
+  height: 952px;
+  border-radius: 72px;
+  padding: 9px;
+  background: var(--bezel);
+  box-shadow: var(--bezel-edge);
+}
+/* a masked dot grid under the glass, on the screen's ground */
+.screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  background-image: radial-gradient(var(--grid-dot) 1.2px, transparent 1.6px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(70% 70% at 62% 50%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(70% 70% at 62% 50%, #000 30%, transparent 100%);
+  pointer-events: none;
+}
+/* a soft vignette over the screen, under the tab bar and sheet */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  background: var(--vignette);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.screen {
+  position: relative;
+  width: 426px;
+  height: 934px;
+  border-radius: 64px;
+  overflow: hidden;
+  background: var(--screen);
+}
+
+.island {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 118px;
+  height: 34px;
+  margin-left: -59px;
+  border-radius: 17px;
+  background: var(--island);
+  z-index: 20;
+}
+
+/* the list fades into the screen's foot under the tab bar */
+.fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 150px;
+  background: linear-gradient(var(--screen-end-clear), var(--screen-end) 70%);
+  z-index: 5;
+}
+
+/* a 5 % film grain over the whole stage (an inline SVG noise, no file) */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain-opacity);
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  z-index: 50;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.pointer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  z-index: 60;
+}
+.pointer svg {
+  width: 30px;
+  height: 30px;
+}
+```
+
+#### `src/components/icons.tsx` (copy this exactly)
+```tsx
+/**
+ * Icons from Phosphor (MIT, phosphoricons.com), drawn at 256 × 256 and filled with currentColor.
+ * The size and colour come from the CSS of the slot each one sits in.
+ */
+import type { CSSProperties } from "react";
+
+type P = { style?: CSSProperties };
+const box = { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 256 256", fill: "currentColor" } as const;
+
+export const Bell = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z" />
+  </svg>
+);
+
+export const Plane = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M209,81l-33,31,32,88-24,24-48-72-24,24v24L88,224,72,184,32,168l24-24H80l24-24L32,72,56,48l88,32,31-33A24,24,0,0,1,209,81Z" opacity="0.2" />
+    <path d="M185.33,114.21l29.14-27.43.17-.16a32,32,0,0,0-45.26-45.26l-.16.17L141.79,70.67l-83-30.2a8,8,0,0,0-8.39,1.86l-24,24a8,8,0,0,0,1.22,12.31l63.89,42.59L76.69,136H56a8,8,0,0,0-5.65,2.34l-24,24A8,8,0,0,0,29,175.42l36.82,14.73,14.7,36.75.06.16a8,8,0,0,0,13.18,2.47l23.87-23.88A8,8,0,0,0,120,200V179.31l14.76-14.76,42.59,63.89a8,8,0,0,0,12.31,1.22l24-24a8,8,0,0,0,1.86-8.39Zm-.07,97.23-42.59-63.89A8,8,0,0,0,136.8,144a7.09,7.09,0,0,0-.79,0,8,8,0,0,0-5.66,2.34l-24,24A8,8,0,0,0,104,176v20.69L90.93,209.76,79.43,181A8,8,0,0,0,75,176.57l-28.74-11.5L59.32,152H80a8,8,0,0,0,5.66-2.34l24-24a8,8,0,0,0-1.22-12.32L44.56,70.74l13.5-13.49,83.22,30.26a8,8,0,0,0,8.56-2l30.94-32.88A16,16,0,0,1,203.4,75.22l-32.87,30.94a8,8,0,0,0-2,8.56l30.26,83.22Z" />
+  </svg>
+);
+
+export const More = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M144,128a16,16,0,1,1-16-16A16,16,0,0,1,144,128ZM60,112a16,16,0,1,0,16,16A16,16,0,0,0,60,112Zm136,0a16,16,0,1,0,16,16A16,16,0,0,0,196,112Z" />
+  </svg>
+);
+
+export const Plus = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z" />
+  </svg>
+);
+
+export const ArrowIn = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M197.66,69.66,83.31,184H168a8,8,0,0,1,0,16H64a8,8,0,0,1-8-8V88a8,8,0,0,1,16,0v84.69L186.34,58.34a8,8,0,0,1,11.32,11.32Z" />
+  </svg>
+);
+
+export const Repeat = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z" />
+  </svg>
+);
+
+export const Coins = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M184,89.57V84c0-25.08-37.83-44-88-44S8,58.92,8,84v40c0,20.89,26.25,37.49,64,42.46V172c0,25.08,37.83,44,88,44s88-18.92,88-44V132C248,111.3,222.58,94.68,184,89.57ZM232,132c0,13.22-30.79,28-72,28-3.73,0-7.43-.13-11.08-.37C170.49,151.77,184,139,184,124V105.74C213.87,110.19,232,122.27,232,132ZM72,150.25V126.46A183.74,183.74,0,0,0,96,128a183.74,183.74,0,0,0,24-1.54v23.79A163,163,0,0,1,96,152,163,163,0,0,1,72,150.25Zm96-40.32V124c0,8.39-12.41,17.4-32,22.87V123.5C148.91,120.37,159.84,115.71,168,109.93ZM96,56c41.21,0,72,14.78,72,28s-30.79,28-72,28S24,97.22,24,84,54.79,56,96,56ZM24,124V109.93c8.16,5.78,19.09,10.44,32,13.57v23.37C36.41,141.4,24,132.39,24,124Zm64,48v-4.17c2.63.1,5.29.17,8,.17,3.88,0,7.67-.13,11.39-.35A121.92,121.92,0,0,0,120,171.41v23.46C100.41,189.4,88,180.39,88,172Zm48,26.25V174.4a179.48,179.48,0,0,0,24,1.6,183.74,183.74,0,0,0,24-1.54v23.79a165.45,165.45,0,0,1-48,0Zm64-3.38V171.5c12.91-3.13,23.84-7.79,32-13.57V172C232,180.39,219.59,189.4,200,194.87Z" />
+  </svg>
+);
+
+export const Home = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M224,120v96a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a15.87,15.87,0,0,1,4.69-11.32l80-80a16,16,0,0,1,22.62,0l80,80A15.87,15.87,0,0,1,224,120Z" />
+  </svg>
+);
+
+export const Chart = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M232,208a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8V48a8,8,0,0,1,16,0V156.69l50.34-50.35a8,8,0,0,1,11.32,0L128,132.69,180.69,80H160a8,8,0,0,1,0-16h40a8,8,0,0,1,8,8v40a8,8,0,0,1-16,0V91.31l-58.34,58.35a8,8,0,0,1-11.32,0L96,123.31l-56,56V200H224A8,8,0,0,1,232,208Z" />
+  </svg>
+);
+
+export const Wallet = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M216,64H56a8,8,0,0,1,0-16H192a8,8,0,0,0,0-16H56A24,24,0,0,0,32,56V184a24,24,0,0,0,24,24H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,128H56a8,8,0,0,1-8-8V78.63A23.84,23.84,0,0,0,56,80H216Zm-48-60a12,12,0,1,1,12,12A12,12,0,0,1,168,132Z" />
+  </svg>
+);
+
+export const Person = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z" />
+  </svg>
+);
+
+export const Check = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z" />
+  </svg>
+);
+
+export const Backspace = (p: P) => (
+  <svg {...box} {...p}>
+    <path d="M216,40H68.53a16.08,16.08,0,0,0-13.72,7.77L9.14,123.88a8,8,0,0,0,0,8.24l45.67,76.11A16.08,16.08,0,0,0,68.53,216H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM61.67,204.12,68.53,200h0ZM216,200H68.53l-43.2-72,43.2-72H216ZM106.34,146.34,124.69,128l-18.35-18.34a8,8,0,0,1,11.32-11.32L136,116.69l18.34-18.35a8,8,0,0,1,11.32,11.32L147.31,128l18.35,18.34a8,8,0,0,1-11.32,11.32L136,139.31l-18.34,18.35a8,8,0,0,1-11.32-11.32Z" />
+  </svg>
+);
+
+/** The pointer that plays the user's hand in the loop: white with a dark edge */
+export const Pointer = () => (
+  <svg viewBox="0 0 256 256">
+    <path
+      fill="var(--pointer)"
+      stroke="var(--pointer-edge)"
+      strokeWidth="12"
+      strokeLinejoin="round"
+      d="M220.49,207.8,207.8,220.49a12,12,0,0,1-17,0l-56.57-56.57L115,214.08l-.13.33A15.84,15.84,0,0,1,100.26,224l-.78,0a15.82,15.82,0,0,1-14.41-11L32.8,52.92A15.95,15.95,0,0,1,52.92,32.8L213,85.07a16,16,0,0,1,1.41,29.8l-.33.13-50.16,19.27,56.57,56.56A12,12,0,0,1,220.49,207.8Z"
+    />
+  </svg>
+);
+```
+
+### 2. The top
+#### `src/components/Top.tsx` (copy this exactly)
+```tsx
+import { TEXT } from "../content";
+import { Bell } from "./icons";
+import s from "./Top.module.css";
+
+/** The greeting with its bell, and the Goals heading */
+export function Top() {
+  return (
+    <>
+      <div className={s.status}>
+        <span>
+          {TEXT.greeting} <b>{TEXT.name}</b>
+        </span>
+        <Bell />
+      </div>
+      <div className={s.heading}>
+        <b>{TEXT.heading}</b>
+        <span>{TEXT.active}</span>
+      </div>
+    </>
+  );
+}
+```
+
+#### `src/components/Top.module.css` (copy this exactly)
+```css
+.status {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 72px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  color: var(--ink-status);
+}
+.status b {
+  color: var(--ink-strong);
+  font-weight: 500;
+}
+.status svg {
+  width: 20px;
+  height: 20px;
+  color: var(--ink-bell);
+}
+
+.heading {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 120px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.heading b {
+  font-size: 16px;
+  font-weight: 500;
+}
+.heading span {
+  font-family: var(--mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+```
+
+### 3. The goal card
+The ring's ticks are computed once (60, every fifth longer); the arc and its glow are two circles turned −90° so they
+start at 12 o'clock, drawn by `stroke-dashoffset`. Each stat value is a one-line window, so "April" can roll out
+as "March" rolls in.
+
+#### `src/components/GoalCard.tsx` (copy this exactly)
+```tsx
+import { TEXT } from "../content";
+import { RING } from "../lib/timeline";
+import s from "./GoalCard.module.css";
+import { More, Plane } from "./icons";
+
+/** 60 ticks around the ring, every fifth one longer and brighter */
+const TICKS = Array.from({ length: 60 }, (_, i) => {
+  const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+  const r1 = 90;
+  const r2 = i % 5 ? 88 : 86;
+  return {
+    x1: (RING.c + Math.cos(a) * r1).toFixed(2),
+    y1: (RING.c + Math.sin(a) * r1).toFixed(2),
+    x2: (RING.c + Math.cos(a) * r2).toFixed(2),
+    y2: (RING.c + Math.sin(a) * r2).toFixed(2),
+    major: i % 5 === 0,
+  };
+});
+
+/** The goal: title, progress ring with its percentage, and three stats */
+export function GoalCard() {
+  const { c, r } = RING;
+  return (
+    <div className={s.card}>
+      <div className={s.title}>
+        <div className={s.badge}>
+          <Plane />
+        </div>
+        <div>
+          <b>{TEXT.goal.title}</b>
+          <span>{TEXT.goal.sub}</span>
+        </div>
+      </div>
+      <div className={s.more}>
+        <More />
+      </div>
+      <div className={s.ring}>
+        <svg viewBox="0 0 188 188">
+          <g>
+            {TICKS.map((k, i) => (
+              <line
+                key={i}
+                className={k.major ? s.tickMajor : s.tick}
+                x1={k.x1}
+                y1={k.y1}
+                x2={k.x2}
+                y2={k.y2}
+                strokeWidth="1"
+              />
+            ))}
+          </g>
+          <circle className={s.track} cx={c} cy={c} r={r} fill="none" strokeWidth="10" />
+          <circle
+            className={s.glow}
+            data-n="ringGlow"
+            cx={c}
+            cy={c}
+            r={r}
+            fill="none"
+            strokeWidth="10"
+            strokeLinecap="round"
+            transform={`rotate(-90 ${c} ${c})`}
+          />
+          <circle
+            className={s.arc}
+            data-n="ring"
+            cx={c}
+            cy={c}
+            r={r}
+            fill="none"
+            strokeWidth="10"
+            strokeLinecap="round"
+            transform={`rotate(-90 ${c} ${c})`}
+          />
+          <circle className={s.dot} data-n="ringDot" r="3" />
+        </svg>
+        <div className={s.inside}>
+          <b data-n="pct">62%</b>
+          <span>{TEXT.goal.of}</span>
+        </div>
+      </div>
+      <div className={s.stats}>
+        <div>
+          <span>{TEXT.stats.saved}</span>
+          <b>
+            <i data-n="saved">$1,984</i>
+          </b>
+        </div>
+        <div>
+          <span>{TEXT.stats.monthly}</span>
+          <b>
+            <i>{TEXT.stats.monthlyValue}</i>
+          </b>
+        </div>
+        <div>
+          <span>{TEXT.stats.doneBy}</span>
+          <b>
+            <i data-n="dateFrom">{TEXT.stats.from}</i>
+            <i className={s.next} data-n="dateTo">
+              {TEXT.stats.to}
+            </i>
+          </b>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
+#### `src/components/GoalCard.module.css` (copy this exactly)
+```css
+.card {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 152px;
+  height: 380px;
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow: var(--card-edge);
+}
+
+.title {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.title b {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+}
+.title span {
+  display: block;
+  font-family: var(--mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--ink-sub);
+  margin-top: 2px;
+}
+.badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--chip);
+  box-shadow: var(--chip-edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.badge svg {
+  width: 22px;
+  height: 22px;
+  color: var(--ink-plane);
+}
+
+.more {
+  position: absolute;
+  right: 20px;
+  top: 26px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--chip-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.more svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-more);
+}
+
+/* the ring: 188 px, centred under the title */
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 84px;
+  width: 188px;
+  height: 188px;
+  margin-left: -94px;
+}
+.ring svg {
+  position: absolute;
+  inset: 0;
+  width: 188px;
+  height: 188px;
+}
+.tick {
+  stroke: var(--tick);
+}
+.tickMajor {
+  stroke: var(--tick-major);
+}
+.track {
+  stroke: var(--ring-track);
+}
+.glow {
+  stroke: var(--ring-glow);
+  filter: blur(8px);
+  opacity: 0.55;
+}
+.arc {
+  stroke: var(--ring);
+}
+.dot {
+  fill: var(--ring-dot);
+}
+
+.inside {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.inside b {
+  font-size: 42px;
+  line-height: 48px;
+  font-weight: 400;
+  letter-spacing: -1.6px;
+  font-variant-numeric: tabular-nums;
+}
+.inside span {
+  font-family: var(--mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--ink-sub);
+  margin-top: 2px;
+}
+
+.stats {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 300px;
+  display: flex;
+}
+.stats > div {
+  flex: 1;
+}
+.stats > div + div {
+  padding-left: 16px;
+  border-left: 1px solid var(--rule);
+}
+.stats span {
+  display: block;
+  font-family: var(--mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--ink-label);
+}
+/* each value is a one-line window, so a value can roll up out of it */
+.stats b {
+  display: block;
+  margin-top: 4px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
+  height: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.stats i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-style: normal;
+  white-space: nowrap;
+}
+.stats .next {
+  color: var(--blue-soft);
+}
+```
+
+### 4. The buttons
+#### `src/components/Actions.tsx` (copy this exactly)
+```tsx
+import { TEXT } from "../content";
+import s from "./Actions.module.css";
+import { ArrowIn, Plus } from "./icons";
+
+/** Add money (the blue one the pointer presses) and Withdraw */
+export function Actions() {
+  return (
+    <div className={s.actions}>
+      <div className={`${s.button} ${s.blue}`} data-n="add">
+        <Plus /> {TEXT.add}
+      </div>
+      <div className={`${s.button} ${s.dark}`}>
+        <ArrowIn style={{ transform: "rotate(180deg)" }} /> {TEXT.withdraw}
+      </div>
+    </div>
+  );
+}
+```
+
+#### `src/components/Actions.module.css` (copy this exactly)
+```css
+.actions {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 548px;
+  display: flex;
+  gap: 10px;
+}
+.button {
+  height: 56px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-on-accent);
+}
+.button svg {
+  width: 18px;
+  height: 18px;
+}
+.blue {
+  flex: 1.25;
+  background: var(--blue);
+  box-shadow: var(--blue-edge), var(--blue-shadow);
+}
+.dark {
+  flex: 1;
+  background: var(--button-dark);
+  box-shadow: var(--button-dark-edge);
+  color: var(--ink);
+}
+```
+
+### 5. Activity
+#### `src/components/Activity.tsx` (copy this exactly)
+```tsx
+import type { ReactNode } from "react";
+import { TEXT, type RowIcon } from "../content";
+import s from "./Activity.module.css";
+import { ArrowIn, Coins, Repeat } from "./icons";
+
+const ICONS: Record<RowIcon, () => ReactNode> = {
+  repeat: () => <Repeat />,
+  coins: () => <Coins />,
+  in: () => <ArrowIn />,
+};
+
+/** The Activity heading and its rows; the new top-up sits on top and slides in after the sheet closes */
+export function Activity() {
+  return (
+    <>
+      <div className={s.heading}>
+        <b>{TEXT.activity}</b>
+        <span>{TEXT.seeAll}</span>
+      </div>
+      <div className={`${s.row} ${s.fresh}`} data-n="newRow">
+        <div className={s.icon}>
+          <ArrowIn />
+        </div>
+        <div>
+          <b>{TEXT.newRow.title}</b>
+          <span>{TEXT.newRow.sub}</span>
+        </div>
+        <em>{TEXT.newRow.amount}</em>
+      </div>
+      {TEXT.rows.map((r) => (
+        <div className={s.row} data-n="row" key={r.sub}>
+          <div className={s.icon}>{ICONS[r.icon]()}</div>
+          <div>
+            <b>{r.title}</b>
+            <span>{r.sub}</span>
+          </div>
+          <em>{r.amount}</em>
+        </div>
+      ))}
+    </>
+  );
+}
+```
+
+#### `src/components/Activity.module.css` (copy this exactly)
+```css
+.heading {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  top: 636px;
+  display: flex;
+  justify-content: space-between;
+}
+.heading b {
+  font-size: 15px;
+  font-weight: 500;
+}
+.heading span {
+  font-family: var(--mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+/* rows are placed by the scene (top), 64 px apart */
+.row {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+}
+.icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--chip-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.icon svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-icon);
+}
+.row b {
+  display: block;
+  font-size: 15px;
+  font-weight: 400;
+}
+.row span {
+  display: block;
+  font-family: var(--mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 11px;
+  color: var(--ink-label);
+  margin-top: 2px;
+}
+.row em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the new top-up: a soft plate, a blue icon and a blue amount */
+.fresh {
+  background: var(--row-new);
+  border-radius: 20px;
+}
+.fresh .icon {
+  background: var(--blue-tint);
+}
+.fresh .icon svg {
+  color: var(--blue-soft);
+}
+.fresh em {
+  color: var(--blue-soft);
+}
+```
+
+### 6. The tab bar
+#### `src/components/TabBar.tsx` (copy this exactly)
+```tsx
+import s from "./TabBar.module.css";
+import { Chart, Home, Person, Plus, Wallet } from "./icons";
+
+/** A floating frosted tab bar: Home (on), Insights, Add, Wallet, Profile */
+export function TabBar() {
+  return (
+    <div className={s.bar}>
+      <i className={s.on}>
+        <Home />
+      </i>
+      <i>
+        <Chart />
+      </i>
+      <i className={s.add}>
+        <Plus />
+      </i>
+      <i>
+        <Wallet />
+      </i>
+      <i>
+        <Person />
+      </i>
+    </div>
+  );
+}
+```
+
+#### `src/components/TabBar.module.css` (copy this exactly)
+```css
+.bar {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  width: 300px;
+  height: 68px;
+  margin-left: -150px;
+  border-radius: 34px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  background: var(--tab);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: var(--tab-edge);
+}
+.bar i {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bar i svg {
+  width: 22px;
+  height: 22px;
+  color: var(--ink-tab);
+}
+.bar .on {
+  background: var(--tab-home);
+}
+.bar .on svg {
+  color: var(--tab-home-ink);
+}
+.bar .add {
+  background: var(--blue);
+  box-shadow: var(--blue-edge);
+}
+.bar .add svg {
+  color: var(--ink-strong);
+}
+```
+
+### 7. The Add money sheet
+The amount is "$", a grey "0" placeholder, three digit slots (hidden until typed) and the caret, centred in a flex
+row. Confirm and Added are stacked in the button, which clips them as they roll.
+
+#### `src/components/AddSheet.tsx` (copy this exactly)
+```tsx
+import { TEXT } from "../content";
+import s from "./AddSheet.module.css";
+import { Backspace, Check } from "./icons";
+
+/** The dimmer and the Add money sheet: the typed amount, the source account, a keypad and Confirm → Added */
+export function AddSheet() {
+  return (
+    <>
+      <div className={s.dim} data-n="dim" />
+      <div className={s.sheet} data-n="sheet">
+        <div className={s.handle} />
+        <div className={s.title}>{TEXT.sheet.title}</div>
+        <div className={s.amount}>
+          <span className={s.currency}>{TEXT.sheet.currency}</span>
+          <i className={s.zero} data-n="zero">
+            0
+          </i>
+          {[0, 1, 2].map((i) => (
+            <i key={i} data-n="digit" />
+          ))}
+          <i className={s.caret} data-n="caret" />
+        </div>
+        <div className={s.from}>
+          <i />
+          {TEXT.sheet.from}
+        </div>
+        <div className={s.keypad}>
+          {TEXT.keys.map((k) => (
+            <div className={s.key} data-n="key" data-k={k} key={k}>
+              {k === "B" ? <Backspace /> : k}
+            </div>
+          ))}
+        </div>
+        <div className={s.confirm} data-n="confirm">
+          <div data-n="confirmLabel">{TEXT.sheet.confirm}</div>
+          <div data-n="addedLabel">
+            <Check /> {TEXT.sheet.added}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+```
+
+#### `src/components/AddSheet.module.css` (copy this exactly)
+```css
+.dim {
+  position: absolute;
+  inset: 0;
+  background: var(--dim);
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* the sheet rests 600 px below its place; the scene raises it */
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 372px;
+  height: 562px;
+  border-radius: 36px 36px 0 0;
+  z-index: 9;
+  background: var(--sheet);
+  box-shadow: var(--sheet-edge);
+}
+.handle {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 40px;
+  height: 5px;
+  margin-left: -20px;
+  border-radius: 3px;
+  background: var(--handle);
+}
+.title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 32px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--ink-title);
+}
+
+.amount {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 58px;
+  height: 68px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 56px;
+  font-weight: 400;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+}
+.amount i {
+  font-style: normal;
+  display: inline-block;
+}
+.currency {
+  display: inline-block;
+  color: var(--ink-cur);
+}
+.zero {
+  color: var(--ink-zero);
+}
+.amount .caret {
+  width: 3px;
+  height: 46px;
+  margin-left: 4px;
+  border-radius: 2px;
+  background: var(--blue-caret);
+}
+
+.from {
+  position: absolute;
+  left: 50%;
+  top: 134px;
+  transform: translateX(-50%);
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink-from);
+  background: var(--chip-faint);
+  white-space: nowrap;
+}
+.from i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+}
+
+.keypad {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 182px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.key {
+  height: 62px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 400;
+  background: var(--key);
+  box-shadow: var(--key-edge);
+}
+.key svg {
+  width: 24px;
+  height: 24px;
+  color: var(--ink-key);
+}
+
+/* Confirm and Added share the button; the scene swaps them with a short roll */
+.confirm {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 470px;
+  height: 58px;
+  border-radius: 29px;
+  overflow: hidden;
+  background: var(--blue);
+  box-shadow: var(--blue-edge);
+}
+.confirm div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink-on-accent);
+}
+.confirm svg {
+  width: 20px;
+  height: 20px;
+}
+```
+
+## Motion
+One function, `paintGoal(nodes, t)`, draws the whole screen at loop moment t (0 ≤ t < 10). It writes only when a
+value changes. The beats and numbers are in `timeline.ts`; the curves are in `math.ts`.
+
+| what | when | how |
+|---|---|---|
+| Add money press | 1.14 – 1.36 s | scale 1 → 0.96 → 1 (half a sine) |
+| sheet up / dimmer | from 1.3 s, 0.55 s | `translateY` 600 → 0 px, quintic ease-out; dimmer 0 → 0.55 |
+| typed digits | 2.25, 2.75, 3.25 s, 0.28 s each | rise 16 → 0 px, opacity 0 → 1, cubic ease-out; the "0" placeholder hides at the first |
+| pressed keys | 0.05 s before to 0.22 s after each | scale 1 → 0.95, fill 4 → 14 % white |
+| caret | until 3.95 s | blinks: opacity 1 / 0.15 on `sin(9t)` |
+| Confirm → Added | 3.9 – 4.13 s press, 4.03 – 4.28 s roll | scale 0.97; labels roll 14 px, cubic ease-out |
+| sheet down | 4.35 – 4.85 s | quartic in-out |
+| ring and Saved | 4.75 – 5.95 s | 62 % → 69.8 %, $1,984 → $2,234, quartic in-out; glow 0.45 → 0.9 → 0.45 |
+| new row | 4.95 – 5.55 s | opacity 0 → 1, from −12 px and 96 %; the rows below move down 64 px |
+| Done by | 5.6 – 6.1 s | April rolls up 24 px and out, March in |
+| back to the start | 8.55 – 9.45 s | ring, Saved, row and date ease back (quartic in-out) |
+| pointer | 0.2 – 9.6 s | fades in, eases between waypoints (quartic in-out), shrinks 12 % on each press, fades out |
+
+#### `src/lib/math.ts` (copy this exactly)
+```ts
+/** Clamp, mix and the curves the loop uses (all take and give plain numbers) */
+export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+
+/** smoothstep from a to b */
+export const smooth = (a: number, b: number, x: number) => {
+  const k = clamp((x - a) / (b - a));
+  return k * k * (3 - 2 * k);
+};
+
+/** quartic ease-in-out */
+export const inOut = (k: number) => {
+  k = clamp(k);
+  return k < 0.5 ? 8 * k * k * k * k : 1 - Math.pow(-2 * k + 2, 4) / 2;
+};
+
+/** cubic ease-out */
+export const out3 = (k: number) => 1 - Math.pow(1 - clamp(k), 3);
+
+/** quintic ease-out */
+export const out5 = (k: number) => 1 - Math.pow(1 - clamp(k), 5);
+
+/** 0 → 1 → 0 over a … b, half a sine: a press */
+export const bell = (a: number, b: number, x: number) => {
+  const k = clamp((x - a) / (b - a));
+  return Math.sin(k * Math.PI);
+};
+
+/** $1,984 */
+export const dollars = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
+```
+
+#### `src/lib/timeline.ts` (copy this exactly)
+```ts
+/** The 10-second loop: its beats and every number that moves */
+export const LOOP = 10;
+export const STAGE = 1080; // the square stage, in px
+
+/** When each thing happens, in seconds */
+export const T = {
+  add: 1.2, // Add money is pressed; the sheet rises
+  k1: 2.25, // "2"
+  k2: 2.75, // "5"
+  k3: 3.25, // "0"
+  confirm: 3.95, // Confirm is pressed and turns to Added
+  close: 4.35, // the sheet goes down
+  grow: 4.75, // the ring and the saved total start to grow
+  row: 4.95, // the new top-up slides into the activity list
+  date: 5.6, // Done by: April → March
+  reset: 8.55, // everything eases back to the start
+};
+
+/** The keys typed, in order, with the moment each one lands */
+export const TYPED: readonly (readonly [number, string])[] = [
+  [T.k1, "2"],
+  [T.k2, "5"],
+  [T.k3, "0"],
+];
+
+/** The goal before and after the top-up */
+export const GOAL = { from: 0.62, to: 0.698, savedFrom: 1984, savedTo: 2234 };
+
+/** The ring: radius 78 around (94, 94) in its 188-px box */
+export const RING = { c: 94, r: 78 };
+export const CIRC = 2 * Math.PI * RING.r;
+
+/** The activity list: the first row's top and the row pitch */
+export const ROWS = { top: 672, pitch: 64 };
+
+/** The sheet travels up from 600 px below its place */
+export const SHEET_DROP = 600;
+
+/** Where the pointer rests off the phone (stage px), and its fade in and out */
+export const HOME: readonly [number, number] = [900, 980];
+export const POINTER = { inFrom: 0.2, inTo: 0.5, outFrom: 9.2, outTo: 9.6 };
+
+/** The moments the pointer presses (its tip shrinks a little) */
+export const PRESSES = [T.add, T.k1, T.k2, T.k3, T.confirm];
+
+/**
+ * The pointer's path: [moment, where]. A target is a named element (its centre plus a small offset, so the tip lands
+ * inside it, measured by engine.ts) or a fixed point in stage px.
+ */
+export type Target = { el: "add" | "2" | "5" | "0" | "confirm"; dx: number; dy: number } | readonly [number, number];
+export const PATH: readonly (readonly [number, Target])[] = [
+  [0, HOME],
+  [0.3, HOME],
+  [1.0, { el: "add", dx: 10, dy: 6 }],
+  [1.35, { el: "add", dx: 10, dy: 6 }],
+  [2.05, { el: "2", dx: 6, dy: 8 }],
+  [2.4, { el: "2", dx: 6, dy: 8 }],
+  [2.6, { el: "5", dx: 6, dy: 8 }],
+  [2.9, { el: "5", dx: 6, dy: 8 }],
+  [3.1, { el: "0", dx: 6, dy: 8 }],
+  [3.4, { el: "0", dx: 6, dy: 8 }],
+  [3.75, { el: "confirm", dx: 20, dy: 8 }],
+  [4.15, { el: "confirm", dx: 20, dy: 8 }],
+  [5.2, [820, 640]],
+  [8.6, [830, 660]],
+  [9.5, HOME],
+  [10, HOME],
+];
+```
+
+#### `src/lib/scene.ts` (copy this exactly)
+```ts
+/**
+ * paintGoal: the whole screen at one loop moment t (0 ≤ t < 10). A pure function of t: it only sets styles,
+ * attributes and text, and writes each one only when it changes.
+ */
+import { bell, dollars, inOut, lerp, out3, out5, smooth } from "./math";
+import { CIRC, GOAL, HOME, POINTER, PRESSES, RING, ROWS, SHEET_DROP, T, TYPED } from "./timeline";
+
+/** The keypad's resting fill is rgba(KEY, 0.04); a press adds 0.1. Keep KEY equal to --key's rgb in tokens.css */
+const KEY = "255,255,255";
+
+export type Waypoint = readonly [number, number, number]; // [t, x, y] in stage px
+
+export type GoalNodes = {
+  sheet: HTMLElement;
+  dim: HTMLElement;
+  zero: HTMLElement;
+  digits: HTMLElement[];
+  caret: HTMLElement;
+  keys: Map<string, HTMLElement>;
+  confirm: HTMLElement;
+  confirmLabel: HTMLElement;
+  addedLabel: HTMLElement;
+  ring: SVGCircleElement;
+  ringGlow: SVGCircleElement;
+  ringDot: SVGCircleElement;
+  pct: HTMLElement;
+  saved: HTMLElement;
+  dateFrom: HTMLElement;
+  dateTo: HTMLElement;
+  newRow: HTMLElement;
+  rows: HTMLElement[];
+  add: HTMLElement;
+  pointer: HTMLElement;
+  /** the pointer's path, measured once the layout is in (engine.ts) */
+  path: Waypoint[];
+};
+
+const last = new WeakMap<Element, Map<string, string>>();
+function put(el: Element, key: string, value: string, write: () => void) {
+  let m = last.get(el);
+  if (!m) last.set(el, (m = new Map()));
+  if (m.get(key) === value) return;
+  m.set(key, value);
+  write();
+}
+const css = (el: HTMLElement | SVGElement, prop: "transform" | "opacity" | "background" | "top" | "display", v: string) =>
+  put(el, prop, v, () => {
+    el.style[prop] = v;
+  });
+const attr = (el: Element, name: string, v: string) => put(el, "@" + name, v, () => el.setAttribute(name, v));
+const text = (el: HTMLElement, v: string) =>
+  put(el, "#text", v, () => {
+    el.textContent = v;
+  });
+
+/** The pointer at moment t: eased from waypoint to waypoint */
+function pointerAt(path: Waypoint[], t: number): [number, number] {
+  for (let i = 0; i < path.length - 1; i++) {
+    const a = path[i];
+    const b = path[i + 1];
+    if (t >= a[0] && t <= b[0]) {
+      const e = inOut((t - a[0]) / (b[0] - a[0]));
+      return [lerp(a[1], b[1], e), lerp(a[2], b[2], e)];
+    }
+  }
+  return path.length ? [path[0][1], path[0][2]] : [HOME[0], HOME[1]];
+}
+
+export function paintGoal(n: GoalNodes, t: number) {
+  // the sheet rises after Add money and drops after Added
+  const op = out5((t - T.add - 0.1) / 0.55) * (1 - inOut((t - T.close) / 0.5));
+  css(n.sheet, "transform", `translateY(${((1 - op) * SHEET_DROP).toFixed(1)}px)`);
+  css(n.dim, "opacity", (op * 0.55).toFixed(3));
+
+  // the typed amount: each digit rises 16 px into place; the caret blinks until Confirm
+  const typed = TYPED.filter(([at]) => t >= at).length;
+  css(n.zero, "display", typed ? "none" : "");
+  n.digits.forEach((d, i) => {
+    if (i >= typed) {
+      css(d, "display", "none");
+      return;
+    }
+    const k = out3((t - TYPED[i][0]) / 0.28);
+    css(d, "display", "");
+    text(d, TYPED[i][1]);
+    css(d, "transform", `translateY(${((1 - k) * 16).toFixed(1)}px)`);
+    css(d, "opacity", k.toFixed(3));
+  });
+  css(n.caret, "opacity", (t > T.confirm ? 0 : Math.sin(t * 9) > 0 ? 1 : 0.15).toFixed(2));
+
+  // the pressed keys dip and brighten
+  for (const [at, k] of TYPED) {
+    const b = bell(at - 0.05, at + 0.22, t);
+    const el = n.keys.get(k)!;
+    css(el, "background", `rgba(${KEY},${(0.04 + 0.1 * b).toFixed(3)})`);
+    css(el, "transform", `scale(${(1 - 0.05 * b).toFixed(3)})`);
+  }
+
+  // Confirm: a press, then "Confirm" rolls up and away and "Added" rolls up in
+  const cb = bell(T.confirm - 0.05, T.confirm + 0.18, t);
+  css(n.confirm, "transform", `scale(${(1 - 0.03 * cb).toFixed(3)})`);
+  const ck = out3((t - T.confirm - 0.08) / 0.25);
+  css(n.confirmLabel, "opacity", (1 - ck).toFixed(3));
+  css(n.confirmLabel, "transform", `translateY(${(-ck * 14).toFixed(1)}px)`);
+  css(n.addedLabel, "opacity", ck.toFixed(3));
+  css(n.addedLabel, "transform", `translateY(${((1 - ck) * 14).toFixed(1)}px)`);
+
+  // the goal grows 62 → 69.8 % ($1,984 → $2,234) and eases back at the end of the loop
+  const g = inOut((t - T.grow) / 1.2) * (1 - inOut((t - T.reset) / 0.9));
+  const p = lerp(GOAL.from, GOAL.to, g);
+  const saved = lerp(GOAL.savedFrom, GOAL.savedTo, g);
+  for (const c of [n.ring, n.ringGlow]) {
+    attr(c, "stroke-dasharray", CIRC.toFixed(2));
+    attr(c, "stroke-dashoffset", (CIRC * (1 - p)).toFixed(2));
+  }
+  css(n.ringGlow, "opacity", (0.45 + 0.45 * bell(T.grow, T.grow + 1.4, t)).toFixed(3));
+  const a = p * Math.PI * 2 - Math.PI / 2;
+  attr(n.ringDot, "cx", (RING.c + Math.cos(a) * RING.r).toFixed(2));
+  attr(n.ringDot, "cy", (RING.c + Math.sin(a) * RING.r).toFixed(2));
+  text(n.pct, Math.round(p * 100) + "%");
+  text(n.saved, dollars(saved));
+
+  // Done by: April rolls up and away, March rolls in
+  const dk = inOut((t - T.date) / 0.5) * (1 - inOut((t - T.reset - 0.2) / 0.5));
+  css(n.dateFrom, "transform", `translateY(${(-dk * 24).toFixed(1)}px)`);
+  css(n.dateFrom, "opacity", (1 - dk).toFixed(3));
+  css(n.dateTo, "transform", `translateY(${((1 - dk) * 24).toFixed(1)}px)`);
+  css(n.dateTo, "opacity", dk.toFixed(3));
+
+  // the new top-up fades in on top of the list and pushes the rows down one pitch
+  const rk = inOut((t - T.row) / 0.6) * (1 - inOut((t - T.reset) / 0.6));
+  css(n.newRow, "top", ROWS.top + "px");
+  css(n.newRow, "opacity", rk.toFixed(3));
+  css(n.newRow, "transform", `translateY(${((1 - rk) * -12).toFixed(1)}px) scale(${lerp(0.96, 1, rk).toFixed(3)})`);
+  n.rows.forEach((r, i) => css(r, "top", (ROWS.top + i * ROWS.pitch + rk * ROWS.pitch).toFixed(1) + "px"));
+
+  // Add money dips when pressed
+  css(n.add, "transform", `scale(${(1 - 0.04 * bell(T.add - 0.06, T.add + 0.16, t)).toFixed(3)})`);
+
+  // the pointer: fades in, travels, shrinks a little on each press, fades out
+  const [x, y] = pointerAt(n.path, t);
+  const down = Math.max(...PRESSES.map((c) => bell(c - 0.07, c + 0.13, t)));
+  css(n.pointer, "opacity", (smooth(POINTER.inFrom, POINTER.inTo, t) * (1 - smooth(POINTER.outFrom, POINTER.outTo, t))).toFixed(3));
+  css(n.pointer, "transform", `translate(${(x - 5).toFixed(1)}px,${(y - 4).toFixed(1)}px) scale(${(1 - 0.12 * down).toFixed(3)})`);
+}
+```
+
+#### `src/lib/fonts.ts` (copy this exactly)
+```ts
+/** The faces the screen uses: Geist 400 (rows, keys) and 500 (titles, numbers), Geist Mono 500 (captions) */
+const FACES = ["400 16px 'Geist'", "500 16px 'Geist'", "500 12px 'Geist Mono'"];
+const WAIT_AT_MOST = 3000; // ms: a slow or blocked font doesn't hold the piece back for longer
+
+/** Resolves once the faces are in, or after 3 s, or at once if they fail to load */
+export function fontsIn(): Promise<void> {
+  return Promise.race([
+    Promise.all(FACES.map((face) => document.fonts.load(face))),
+    new Promise((done) => setTimeout(done, WAIT_AT_MOST)),
+  ]).then(
+    () => undefined,
+    () => undefined,
+  );
+}
+```
+
+#### `src/lib/engine.ts` (copy this exactly)
+```ts
+/**
+ * Runs the piece: fits the 1080 × 1080 stage to the window and plays the 10-s loop on the real clock.
+ *
+ * - A click on the page or Space pauses and resumes it.
+ * - Recording: ?rec stops the autoplay; window.__render(t) draws loop moment t (a pure function of t),
+ *   window.__ready resolves when the fonts are in, window.__LOOP = 10.
+ * - Reduced motion: no loop, one still moment (STILL_T).
+ */
+import { fontsIn } from "./fonts";
+import { paintGoal, type GoalNodes, type Waypoint } from "./scene";
+import { LOOP, PATH, STAGE } from "./timeline";
+
+declare global {
+  interface Window {
+    __render?: (t: number) => void;
+    __ready?: Promise<boolean>;
+    __LOOP?: number;
+  }
+}
+
+/** The still for reduced motion: the money is in, the ring at 70 %, Done by March, the new row on top */
+export const STILL_T = 7;
+
+function nodes(stage: HTMLElement): GoalNodes {
+  const one = <T extends Element = HTMLElement>(n: string) => stage.querySelector<T>(`[data-n="${n}"]`)!;
+  const all = <T extends Element = HTMLElement>(n: string) => [...stage.querySelectorAll<T>(`[data-n="${n}"]`)];
+  return {
+    sheet: one("sheet"),
+    dim: one("dim"),
+    zero: one("zero"),
+    digits: all("digit"),
+    caret: one("caret"),
+    keys: new Map(all("key").map((k) => [k.dataset.k!, k])),
+    confirm: one("confirm"),
+    confirmLabel: one("confirmLabel"),
+    addedLabel: one("addedLabel"),
+    ring: one<SVGCircleElement>("ring"),
+    ringGlow: one<SVGCircleElement>("ringGlow"),
+    ringDot: one<SVGCircleElement>("ringDot"),
+    pct: one("pct"),
+    saved: one("saved"),
+    dateFrom: one("dateFrom"),
+    dateTo: one("dateTo"),
+    newRow: one("newRow"),
+    rows: all("row"),
+    add: one("add"),
+    pointer: one("pointer"),
+    path: [],
+  };
+}
+
+/** The centre of el in stage px (layout offsets, so the scene's transforms don't move it), plus a nudge */
+function centre(stage: HTMLElement, el: HTMLElement, dx: number, dy: number): [number, number] {
+  let x = 0;
+  let y = 0;
+  for (let e: HTMLElement | null = el; e && e !== stage; e = e.offsetParent as HTMLElement | null) {
+    x += e.offsetLeft;
+    y += e.offsetTop;
+  }
+  return [x + el.offsetWidth / 2 + dx, y + el.offsetHeight / 2 + dy];
+}
+
+function measurePath(stage: HTMLElement, n: GoalNodes): Waypoint[] {
+  const els = { add: n.add, confirm: n.confirm, "2": n.keys.get("2")!, "5": n.keys.get("5")!, "0": n.keys.get("0")! };
+  return PATH.map(([t, to]) => {
+    const [x, y] = "el" in to ? centre(stage, els[to.el], to.dx, to.dy) : to;
+    return [t, x, y] as const;
+  });
+}
+
+export function createEngine(stage: HTMLElement, opts: { rec: boolean; reduced: boolean }) {
+  const n = nodes(stage);
+  n.path = measurePath(stage, n);
+  const draw = (t: number) => paintGoal(n, ((t % LOOP) + LOOP) % LOOP);
+
+  // the stage is centred and scaled as a whole to fit the window; the page behind it carries on the stage's light
+  // (the same ellipse, 90 % × 70 % of the stage at 30 % of its height), so a wide window shows no edge
+  const fit = () => {
+    const s = Math.min(innerWidth / STAGE, innerHeight / STAGE);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+    const top = innerHeight / 2 - (STAGE * s) / 2;
+    document.documentElement.style.background =
+      `radial-gradient(${0.9 * STAGE * s}px ${0.7 * STAGE * s}px at 50% ${top + 0.3 * STAGE * s}px, var(--stage-light))`;
+  };
+  fit();
+  addEventListener("resize", fit);
+
+  window.__render = draw;
+  window.__LOOP = LOOP;
+  draw(opts.reduced ? STILL_T : 0);
+
+  let disposed = false;
+  let raf = 0;
+  let t = 0;
+  let last = 0;
+  let paused = false;
+
+  const tick = (ms: number) => {
+    if (disposed) return;
+    const at = ms / 1000;
+    if (!paused) t = (t + Math.min(at - last, 0.1)) % LOOP; // a long gap (a hidden tab) doesn't jump the loop
+    last = at;
+    draw(t);
+    raf = requestAnimationFrame(tick);
+  };
+
+  const toggle = () => {
+    if (opts.rec || opts.reduced) return;
+    paused = !paused;
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.code === "Space") {
+      e.preventDefault();
+      toggle();
+    }
+  };
+  addEventListener("click", toggle);
+  addEventListener("keydown", onKey);
+
+  window.__ready = fontsIn().then(() => {
+    if (disposed) return false;
+    n.path = measurePath(stage, n);
+    draw(opts.reduced ? STILL_T : t);
+    if (!opts.rec && !opts.reduced) {
+      last = performance.now() / 1000;
+      raf = requestAnimationFrame(tick);
+    }
+    return true;
+  });
+
+  return {
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(raf);
+      removeEventListener("resize", fit);
+      removeEventListener("click", toggle);
+      removeEventListener("keydown", onKey);
+    },
+  };
+}
+```
+
+### What to keep exactly
+- The order of every arithmetic expression in `scene.ts` (e.g. `out5((t - T.add - 0.1) / 0.55) * (1 - inOut((t -
+  T.close) / 0.5))`): the original computes them this way, and a reordered sum moves a sub-pixel edge.
+- The `toFixed` digits of every written value (1 for px, 3 for opacity and scale, 2 for the ring).
+- The pointer's targets are measured from layout offsets (`offsetLeft` / `offsetTop`, up to the stage), so the
+  scene's transforms never move them; keep the DOM nesting as given.
+- The DOM order inside the screen: it's the stacking order.
+
+### Playback and the recording switch
+- The loop plays on the real clock from the moment the fonts are in, repeating every 10 s. A click anywhere or Space
+  pauses and resumes it. A gap longer than 0.1 s (a hidden tab) doesn't jump it.
+- `?rec` (or `#rec`): no autoplay. `window.__render(t)` draws loop moment t, a pure function of t;
+  `window.__ready` resolves once the fonts are in; `window.__LOOP` is 10.
+
+### Reduced motion (`prefers-reduced-motion: reduce`)
+No loop: one still at t = 7 (the money is in: ring 70 %, Saved $2,234, Done by March, the new row on top).
+
+## Build order
+1. Create the project, fetch the fonts, delete the demo files, and add `index.html`, `main.tsx`, `tokens.css`,
+   `global.css`, `content.ts`.
+2. Add the components and the `lib/` files. Now it compiles: run it with `?rec`, await `window.__ready`, check the
+   moments below, then without it: the loop plays.
+3. Check reduced motion, a resize, phone and wide windows.
+
+## Done when
+- [ ] `npm run build` passes with TypeScript strict and `npm run lint` exits 0; the production build logs no console
+      messages and makes no requests outside the page.
+- [ ] At 1080 × 1080 with `?rec` after `__ready`, `__render(t)`:
+      t = 0: the sheet at `translateY(600px)`, the dimmer at opacity 0, "62%", "$1,984", the pointer at opacity 0;
+      t = 2.6: the sheet at `translateY(0px)`, the dimmer at 0.55, the amount "$2" (the "0" placeholder hidden);
+      t = 3.6: "$250" with the caret at opacity 1, "Confirm" still showing;
+      t = 4.15: the caret gone, "✓ Added" at opacity 0.859, the sheet still up;
+      t = 5.4: the sheet down, "67%", "$2,146", the new row at opacity 0.969, Done by still April;
+      t = 7: "70%", "$2,234", "March", the pointer at `translate(821.1px, 648.2px)`, right of the phone.
+      `__render(t)` twice gives the same pixels; `__render(10)` equals `__render(0)`.
+- [ ] Without `?rec`: the loop plays at about 60 frames a second and repeats every 10 s; a click pauses it, Space
+      resumes it.
+- [ ] 1920 × 1080: the stage 1080 × 1080 at x 420; 1440 × 900: 900 × 900 at x 270; 768 × 1024: 768 × 768 at y 128;
+      390 × 844 (phone emulation): 390 × 390 at y 227; no scroll at any size; resizing re-fits at once.
+- [ ] Reduced motion: the t = 7 still (two screenshots a second apart are identical).
+
+## Make it yours
+- **The words:** `content.ts`: the name, the goal and its stats, the rows, the sheet, the keypad.
+- **The numbers:** `timeline.ts`: `GOAL` (progress and saved before and after), `TYPED` (the keys and when), `T`
+  (every beat), `PATH` (where the pointer goes).
+- **The colours:** every colour is in `tokens.css` (the keypad's press tint is also `KEY` at the top of `scene.ts`:
+  keep them equal).
+- **A real screen:** drop the pointer and drive the same pieces from state: open the sheet on a tap of Add money,
+  type from the keypad, and grow the ring when the top-up goes through.

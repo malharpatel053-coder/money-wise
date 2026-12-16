@@ -1,0 +1,314 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #060807;
+    color: #f2f4f2;
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Cables Smoked Dark-Glass Surface Tokens */
+.cables-stage-bg {
+  background-color: #060807;
+  background-image:
+    radial-gradient(60% 34% at 50% 18%, rgba(47, 209, 107, 0.18), transparent 70%),
+    radial-gradient(45% 28% at 94% 12%, rgba(47, 209, 107, 0.1), transparent 70%),
+    radial-gradient(45% 30% at 88% 88%, rgba(30, 160, 140, 0.12), transparent 70%),
+    radial-gradient(45% 30% at 4% 72%, rgba(47, 209, 107, 0.12), transparent 70%);
+}
+
+.cables-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1.15px, transparent 1.5px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(75% 75% at 55% 40%, #000 25%, transparent 100%);
+  mask-image: radial-gradient(75% 75% at 55% 40%, #000 25%, transparent 100%);
+}
+
+.cables-glass {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025) 45%, rgba(255, 255, 255, 0.01)),
+    linear-gradient(180deg, rgba(22, 30, 26, 0.88), rgba(11, 16, 14, 0.88));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 -24px 40px -24px rgba(0, 0, 0, 0.55),
+    0 24px 48px -20px rgba(0, 0, 0, 0.85);
+}
+
+.cables-sheet {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0.015)),
+    linear-gradient(180deg, #151d19, #0b100e);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 -24px 60px -15px rgba(0, 0, 0, 0.9);
+}
+
+.cables-tile {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 8px 16px -6px rgba(0, 0, 0, 0.6);
+}
+
+.cables-tile:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
+}
+
+.cables-key {
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    inset 0 -8px 12px -6px rgba(0, 0, 0, 0.5);
+}
+
+.cables-key:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.cables-mint-btn {
+  background: linear-gradient(180deg, #7dffab, #22b85c);
+  color: #06210f;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -8px 12px -6px rgba(0, 60, 20, 0.5),
+    0 0 28px rgba(77, 255, 142, 0.35),
+    0 8px 16px -4px rgba(0, 0, 0, 0.65);
+}
+
+.cables-mint-btn:hover {
+  filter: brightness(1.06);
+}
+
+/* GPU-Composited Keyframes */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 9px, 0);
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes scalePop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes orbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes digitRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes caretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes verifySweep {
+  from {
+    stroke-dashoffset: 339.29;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-scale-pop {
+  animation: scalePop 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-orbit-slow {
+  animation: orbitSlow 28s linear infinite;
+  will-change: transform;
+}
+
+.animate-digit-rise {
+  animation: digitRise 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-caret-blink {
+  animation: caretBlink 950ms ease-in-out infinite;
+}
+
+.animate-verify-sweep {
+  animation: verifySweep 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes catFoodWiggle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  35% {
+    transform: translate3d(0, -2.5px, 0) rotate(-7deg);
+  }
+  70% {
+    transform: translate3d(0, -1px, 0) rotate(6deg);
+  }
+}
+
+@keyframes catTravelGlide {
+  0%, 100% {
+    transform: translate3d(-2px, 0, 0);
+  }
+  50% {
+    transform: translate3d(2.5px, -1.5px, 0);
+  }
+}
+
+@keyframes catBookTilt {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(-7deg) scale(1.08);
+  }
+}
+
+@keyframes catMiscPulse {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+  }
+  40% {
+    transform: scale(1.1) rotate(-6deg);
+  }
+  75% {
+    transform: scale(1.04) rotate(6deg);
+  }
+}
+
+@keyframes rowEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-cat-food {
+  animation: catFoodWiggle 2.6s ease-in-out infinite;
+}
+
+.animate-cat-travel {
+  animation: catTravelGlide 2.2s ease-in-out infinite;
+}
+
+.animate-cat-books {
+  animation: catBookTilt 2.8s ease-in-out infinite;
+}
+
+.animate-cat-misc {
+  animation: catMiscPulse 2.4s ease-in-out infinite;
+}
+
+.animate-row-enter {
+  animation: rowEnter 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
